@@ -1,32 +1,26 @@
-# React + TypeScript + Vite
+# Agenda de Escalas
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Mostra num calendário os dias de trabalho em dois empregos e as melhores folgas.
 
-Currently, two official plugins are available:
+| Serviço | Horário        | Ciclo                                |
+| ------- | -------------- | ------------------------------------ |
+| UTC     | 07h → 19h      | trabalha 1 dia, folga 2              |
+| UPA     | 19h → 07h (+1) | trabalha 1 dia, folga 1              |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Como usar
 
-## React Compiler
+1. Informe o último dia de trabalho na UTC e na UPA (fica salvo no navegador).
+2. O calendário mostra os próximos 3 meses com cada escala colorida.
+3. Toque num dia para ver se trabalha; toque num dia depois dele para ver um período.
+4. "Melhores folgas" lista os maiores tempos livres entre plantões no dia/período escolhido.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Desenvolvimento
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev    # servidor local
+npm test       # testes da lógica da escala (Node 22.18+)
+npm run build  # build de produção (usado pela Vercel)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+A lógica fica em `src/escala.ts`; as telas em `src/components/`.
