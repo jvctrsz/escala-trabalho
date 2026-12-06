@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ESCALA_COR } from '../constants'
+import { ESCALA_COR, ESCALA_ICONE } from '../constants'
 import { diasDoMes, escalaDoDia } from '../escala'
 import type { Selecao, UltimosDias } from '../types'
 import { cn } from '../utils/cn'
@@ -13,7 +13,7 @@ interface CalendarioProps {
   melhorFolga: string[]
 }
 
-const DIAS_DA_SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
+const DIAS_DA_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const nomeDoMes = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 const Calendario = ({ ultimosDias, hoje, fim, selecao, onSelecionar, melhorFolga }: CalendarioProps) => {
@@ -33,7 +33,7 @@ const Calendario = ({ ultimosDias, hoje, fim, selecao, onSelecionar, melhorFolga
           aria-label="Mês anterior"
           disabled={indiceDoMes === 0}
           onClick={() => setIndiceDoMes(indiceDoMes - 1)}
-          className="rounded-xl px-4 py-2 text-2xl disabled:opacity-25"
+          className="size-12 rounded-xl border border-gray-300 text-2xl disabled:opacity-25"
         >
           ‹
         </button>
@@ -43,19 +43,20 @@ const Calendario = ({ ultimosDias, hoje, fim, selecao, onSelecionar, melhorFolga
           aria-label="Próximo mês"
           disabled={indiceDoMes === totalDeMeses - 1}
           onClick={() => setIndiceDoMes(indiceDoMes + 1)}
-          className="rounded-xl px-4 py-2 text-2xl disabled:opacity-25"
+          className="size-12 rounded-xl border border-gray-300 text-2xl disabled:opacity-25"
         >
           ›
         </button>
       </header>
       <div className="grid grid-cols-7 gap-1 text-center">
-        {DIAS_DA_SEMANA.map((diaDaSemana, i) => (
-          <span key={i} className="text-sm font-semibold text-gray-500">
+        {DIAS_DA_SEMANA.map((diaDaSemana) => (
+          <span key={diaDaSemana} className="text-xs font-semibold text-gray-500">
             {diaDaSemana}
           </span>
         ))}
         {dias.map((dia, i) => {
           const foraDoPeriodo = dia < hoje || dia > fim
+          const escala = escalaDoDia(dia, ultimosDias.utc, ultimosDias.upa)
           return (
             <button
               key={dia}
@@ -64,15 +65,16 @@ const Calendario = ({ ultimosDias, hoje, fim, selecao, onSelecionar, melhorFolga
               onClick={() => onSelecionar(dia)}
               style={i === 0 ? { gridColumnStart: primeiroDia.getUTCDay() + 1 } : undefined}
               className={cn(
-                'relative flex aspect-square items-center justify-center rounded-lg border border-gray-200 text-lg',
-                !foraDoPeriodo && ESCALA_COR[escalaDoDia(dia, ultimosDias.utc, ultimosDias.upa)],
+                'relative flex aspect-square flex-col items-center justify-center rounded-lg border border-gray-200 text-lg leading-none',
+                !foraDoPeriodo && ESCALA_COR[escala],
                 foraDoPeriodo && 'text-gray-300',
                 dia === hoje && 'border-2 border-gray-900 font-bold',
-                dia >= selecao.inicio && dia <= selecao.fim && 'ring-4 ring-sky-400',
+                dia >= selecao.inicio && dia <= selecao.fim && 'ring-4 ring-sky-500 ring-offset-1',
               )}
             >
               {Number(dia.slice(8))}
-              {melhorFolga.includes(dia) && <span className="absolute bottom-1 size-2 rounded-full bg-folga-boa" />}
+              {!foraDoPeriodo && <span className="text-xs">{ESCALA_ICONE[escala]}</span>}
+              {melhorFolga.includes(dia) && <span className="absolute top-1 right-1 size-2 rounded-full bg-folga-boa" />}
             </button>
           )
         })}

@@ -36,4 +36,9 @@ ok(folgas.every((folga) => folga.fim - folga.inicio === 24 || folga === folgas[0
 ok(diasDaFolga(folgas[0]).join() === '2026-12-08,2026-12-09', 'maior folga alcança terça e quarta')
 ok(diasDaFolga({ inicio: horas('2026-12-10', 19), fim: horas('2026-12-11', 0) }).join() === '2026-12-10', 'termina à meia-noite')
 
+
+// Num período, a melhor folga é a com mais horas dentro dele (não uma que começa antes).
+const doPeriodo = melhoresFolgas('2026-12-13', '2026-12-20', '2026-12-05', '2026-12-05')
+ok(doPeriodo[0].inicio >= horas('2026-12-13', 0), 'melhor folga começa dentro do período')
+
 console.log('escala: ok')

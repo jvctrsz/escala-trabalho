@@ -51,7 +51,7 @@ export interface Folga {
 
 const HORA = 3_600_000
 
-// Folgas (fim de um plantão → início do próximo) que tocam o período, da maior para a menor.
+// Folgas (fim de um plantão → início do próximo) que tocam o período, das melhores para as piores.
 export const melhoresFolgas = (inicio: string, fim: string, ultimoUTC: string, ultimoUPA: string): Folga[] => {
   // 3 dias de margem: todo trecho de 3 dias tem um plantão da UTC, então as pontas são folgas completas.
   const plantoes: Folga[] = []
@@ -69,7 +69,9 @@ export const melhoresFolgas = (inicio: string, fim: string, ultimoUTC: string, u
     const folga = { inicio: plantoes[i - 1].fim, fim: plantoes[i].inicio }
     if (folga.fim > folga.inicio && folga.fim > inicioDoPeriodo && folga.inicio < fimDoPeriodo) folgas.push(folga)
   }
-  return folgas.sort((a, b) => b.fim - b.inicio - (a.fim - a.inicio))
+  // Primeiro quem tem mais horas livres dentro do período; empate → a folga mais longa no total.
+  const horasDentro = (folga: Folga) => Math.min(folga.fim, fimDoPeriodo) - Math.max(folga.inicio, inicioDoPeriodo)
+  return folgas.sort((a, b) => horasDentro(b) - horasDentro(a) || b.fim - b.inicio - (a.fim - a.inicio))
 }
 
 // Dias que a folga alcança, mesmo que em parte.
