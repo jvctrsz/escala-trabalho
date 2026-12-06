@@ -1,19 +1,21 @@
 import { useState } from 'react'
 import { ESCALA_COR } from '../constants'
 import { diasDoMes, escalaDoDia } from '../escala'
-import type { UltimosDias } from '../types'
+import type { Selecao, UltimosDias } from '../types'
 import { cn } from '../utils/cn'
 
 interface CalendarioProps {
   ultimosDias: UltimosDias
   hoje: string
   fim: string
+  selecao: Selecao
+  onSelecionar: (dia: string) => void
 }
 
 const DIAS_DA_SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 const nomeDoMes = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-const Calendario = ({ ultimosDias, hoje, fim }: CalendarioProps) => {
+const Calendario = ({ ultimosDias, hoje, fim, selecao, onSelecionar }: CalendarioProps) => {
   const [anoInicial, mesInicial] = hoje.split('-').map(Number)
   const [anoFinal, mesFinal] = fim.split('-').map(Number)
   const totalDeMeses = (anoFinal - anoInicial) * 12 + mesFinal - mesInicial + 1
@@ -54,18 +56,22 @@ const Calendario = ({ ultimosDias, hoje, fim }: CalendarioProps) => {
         {dias.map((dia, i) => {
           const foraDoPeriodo = dia < hoje || dia > fim
           return (
-            <span
+            <button
               key={dia}
+              type="button"
+              disabled={foraDoPeriodo}
+              onClick={() => onSelecionar(dia)}
               style={i === 0 ? { gridColumnStart: primeiroDia.getUTCDay() + 1 } : undefined}
               className={cn(
                 'flex aspect-square items-center justify-center rounded-lg border border-gray-200 text-lg',
                 !foraDoPeriodo && ESCALA_COR[escalaDoDia(dia, ultimosDias.utc, ultimosDias.upa)],
                 foraDoPeriodo && 'text-gray-300',
                 dia === hoje && 'border-2 border-gray-900 font-bold',
+                dia >= selecao.inicio && dia <= selecao.fim && 'ring-4 ring-sky-400',
               )}
             >
               {Number(dia.slice(8))}
-            </span>
+            </button>
           )
         })}
       </div>
