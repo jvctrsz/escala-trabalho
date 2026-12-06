@@ -10,12 +10,13 @@ interface CalendarioProps {
   fim: string
   selecao: Selecao
   onSelecionar: (dia: string) => void
+  melhorFolga: string[]
 }
 
 const DIAS_DA_SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 const nomeDoMes = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-const Calendario = ({ ultimosDias, hoje, fim, selecao, onSelecionar }: CalendarioProps) => {
+const Calendario = ({ ultimosDias, hoje, fim, selecao, onSelecionar, melhorFolga }: CalendarioProps) => {
   const [anoInicial, mesInicial] = hoje.split('-').map(Number)
   const [anoFinal, mesFinal] = fim.split('-').map(Number)
   const totalDeMeses = (anoFinal - anoInicial) * 12 + mesFinal - mesInicial + 1
@@ -63,7 +64,7 @@ const Calendario = ({ ultimosDias, hoje, fim, selecao, onSelecionar }: Calendari
               onClick={() => onSelecionar(dia)}
               style={i === 0 ? { gridColumnStart: primeiroDia.getUTCDay() + 1 } : undefined}
               className={cn(
-                'flex aspect-square items-center justify-center rounded-lg border border-gray-200 text-lg',
+                'relative flex aspect-square items-center justify-center rounded-lg border border-gray-200 text-lg',
                 !foraDoPeriodo && ESCALA_COR[escalaDoDia(dia, ultimosDias.utc, ultimosDias.upa)],
                 foraDoPeriodo && 'text-gray-300',
                 dia === hoje && 'border-2 border-gray-900 font-bold',
@@ -71,6 +72,7 @@ const Calendario = ({ ultimosDias, hoje, fim, selecao, onSelecionar }: Calendari
               )}
             >
               {Number(dia.slice(8))}
+              {melhorFolga.includes(dia) && <span className="absolute bottom-1 size-2 rounded-full bg-folga-boa" />}
             </button>
           )
         })}

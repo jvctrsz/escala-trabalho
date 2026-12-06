@@ -1,5 +1,5 @@
 // Rodar com: npm test
-import { diasDoMes, escalaDoDia, fimDoPeriodo, listarDias, somarDias } from './escala.ts'
+import { diasDoMes, diasDaFolga, escalaDoDia, fimDoPeriodo, listarDias, melhoresFolgas, somarDias } from './escala.ts'
 
 const ok = (cond: boolean, msg: string) => {
   if (!cond) throw new Error(msg)
@@ -23,5 +23,17 @@ ok(dias[0] === '2026-12-06' && dias.at(-1) === '2027-03-06', 'limites do períod
 ok(dias.length === 91, `91 dias, veio ${dias.length}`)
 ok(somarDias('2026-12-31', 1) === '2027-01-01', 'somarDias vira o ano')
 ok(diasDoMes(2027, 1).length === 28 && diasDoMes(2027, 1)[0] === '2027-02-01', 'fevereiro/2027')
+
+
+// Folgas com UTC e UPA na segunda 07/12:
+// seg 07h → ter 07h trabalha; ter 07h → qua 19h livre (36h); qua 19h → qui 19h trabalha (UPA + UTC);
+// qui 19h → sex 19h livre (24h); sex 19h → sáb 07h UPA; sáb 07h → dom 07h livre (24h).
+const horas = (data: string, hora: number) => Date.parse(data) / 3_600_000 + hora
+const folgas = melhoresFolgas('2026-12-08', '2026-12-12', seg, seg)
+ok(folgas[0].inicio === horas('2026-12-08', 7) && folgas[0].fim === horas('2026-12-09', 19), 'maior folga: ter 07h → qua 19h')
+ok(folgas.length === 3, `3 folgas, veio ${folgas.length}`)
+ok(folgas.every((folga) => folga.fim - folga.inicio === 24 || folga === folgas[0]), 'demais folgas de 24h')
+ok(diasDaFolga(folgas[0]).join() === '2026-12-08,2026-12-09', 'maior folga alcança terça e quarta')
+ok(diasDaFolga({ inicio: horas('2026-12-10', 19), fim: horas('2026-12-11', 0) }).join() === '2026-12-10', 'termina à meia-noite')
 
 console.log('escala: ok')

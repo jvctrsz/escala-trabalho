@@ -3,7 +3,8 @@ import Calendario from './components/Calendario'
 import Configuracao from './components/Configuracao'
 import Consulta from './components/Consulta'
 import Legenda from './components/Legenda'
-import { fimDoPeriodo, hoje } from './escala'
+import MelhoresFolgas from './components/MelhoresFolgas'
+import { diasDaFolga, fimDoPeriodo, hoje, melhoresFolgas } from './escala'
 import type { Selecao, UltimosDias } from './types'
 
 const CHAVE = 'ultimosDias'
@@ -29,6 +30,8 @@ const App = () => {
     setSelecao({ inicio: dia, fim: dia })
   }
 
+  const folgas = ultimosDias ? melhoresFolgas(selecao.inicio, selecao.fim, ultimosDias.utc, ultimosDias.upa).slice(0, 3) : []
+
   const salvar = (novosDias: UltimosDias) => {
     localStorage.setItem(CHAVE, JSON.stringify(novosDias))
     setUltimosDias(novosDias)
@@ -42,9 +45,10 @@ const App = () => {
         <Configuracao ultimosDias={ultimosDias} onSalvar={salvar} />
       ) : (
         <>
-          <Calendario ultimosDias={ultimosDias} hoje={dataDeHoje} fim={fim} selecao={selecao} onSelecionar={selecionar} />
+          <Calendario ultimosDias={ultimosDias} hoje={dataDeHoje} fim={fim} selecao={selecao} onSelecionar={selecionar} melhorFolga={folgas[0] ? diasDaFolga(folgas[0]) : []} />
           <Legenda />
           <Consulta selecao={selecao} ultimosDias={ultimosDias} />
+          <MelhoresFolgas folgas={folgas} />
           <button type="button" onClick={() => setEditando(true)} className="self-start rounded-xl border border-gray-300 px-4 py-2 text-base">
             Trocar datas
           </button>
