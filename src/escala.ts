@@ -42,3 +42,35 @@ export const listarDias = (inicio: string, fim: string): string[] => {
 
 // `mes` de 0 a 11, como no Date.
 export const diasDoMes = (ano: number, mes: number) => listarDias(paraData(Date.UTC(ano, mes, 1)), paraData(Date.UTC(ano, mes + 1, 0)))
+
+// Tempos em horas desde 01/01/1970 (UTC), para somar horários sem fuso.
+export interface Folga {
+  inicio: number
+  fim: number
+}
+
+const HORA = 3_600_000
+
+// Folgas (fim de um plantão → início do próximo) que tocam o período, da maior para a menor.
+export const melhoresFolgas = (inicio: string, fim: string, ultimoUTC: string, ultimoUPA: string): Folga[] => {
+  // 3 dias de margem: todo trecho de 3 dias tem um plantão da UTC, então as pontas são folgas completas.
+  const plantoes: Folga[] = []
+  for (const dia of listarDias(somarDias(inicio, -3), somarDias(fim, 3))) {
+    const meiaNoite = Date.parse(dia) / HORA
+    const escala = escalaDoDia(dia, ultimoUTC, ultimoUPA)
+    if (escala === 'utc' || escala === 'ambos') plantoes.push({ inicio: meiaNoite + 7, fim: meiaNoite + 19 })
+    if (escala === 'upa' || escala === 'ambos') plantoes.push({ inicio: meiaNoite + 19, fim: meiaNoite + 31 })
+  }
+
+  const inicioDoPeriodo = Date.parse(inicio) / HORA
+  const fimDoPeriodo = Date.parse(fim) / HORA + 24
+  const folgas: Folga[] = []
+  for (let i = 1; i < plantoes.length; i++) {
+    const folga = { inicio: plantoes[i - 1].fim, fim: plantoes[i].inicio }
+    if (folga.fim > folga.inicio && folga.fim > inicioDoPeriodo && folga.inicio < fimDoPeriodo) folgas.push(folga)
+  }
+  return folgas.sort((a, b) => b.fim - b.inicio - (a.fim - a.inicio))
+}
+
+// Dias que a folga alcança, mesmo que em parte.
+export const diasDaFolga = (folga: Folga) => listarDias(paraData(folga.inicio * HORA), paraData(folga.fim * HORA - 1))

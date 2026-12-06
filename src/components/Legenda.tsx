@@ -13,6 +13,12 @@ const Legenda = () => {
           {ESCALA_NOME[escala]}
         </li>
       ))}
+      <li className="flex items-center gap-2">
+        <span className="flex size-5 items-center justify-center">
+          <span className="size-2 rounded-full bg-folga-boa" />
+        </span>
+        Melhor folga
+      </li>
     </ul>
   )
 }
