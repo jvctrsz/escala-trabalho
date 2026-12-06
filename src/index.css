@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-utc: var(--color-amber-300);
+  --color-upa: var(--color-indigo-600);
+  --color-ambos: var(--color-rose-600);
+  --color-folga-boa: var(--color-emerald-500);
+}
