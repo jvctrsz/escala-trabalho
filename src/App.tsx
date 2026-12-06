@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import Calendario from './components/Calendario'
 import Configuracao from './components/Configuracao'
+import Consulta from './components/Consulta'
 import Legenda from './components/Legenda'
 import { fimDoPeriodo, hoje } from './escala'
-import type { UltimosDias } from './types'
+import type { Selecao, UltimosDias } from './types'
 
 const CHAVE = 'ultimosDias'
 
@@ -20,6 +21,13 @@ const App = () => {
   const [editando, setEditando] = useState(!ultimosDias)
   const dataDeHoje = hoje()
   const fim = fimDoPeriodo(dataDeHoje)
+  const [selecao, setSelecao] = useState<Selecao>({ inicio: dataDeHoje, fim: dataDeHoje })
+
+  // 1º toque escolhe o dia; 2º toque num dia depois dele fecha o período; qualquer outro recomeça.
+  const selecionar = (dia: string) => {
+    if (selecao.inicio === selecao.fim && dia > selecao.inicio) return setSelecao({ inicio: selecao.inicio, fim: dia })
+    setSelecao({ inicio: dia, fim: dia })
+  }
 
   const salvar = (novosDias: UltimosDias) => {
     localStorage.setItem(CHAVE, JSON.stringify(novosDias))
@@ -34,8 +42,9 @@ const App = () => {
         <Configuracao ultimosDias={ultimosDias} onSalvar={salvar} />
       ) : (
         <>
-          <Calendario ultimosDias={ultimosDias} hoje={dataDeHoje} fim={fim} />
+          <Calendario ultimosDias={ultimosDias} hoje={dataDeHoje} fim={fim} selecao={selecao} onSelecionar={selecionar} />
           <Legenda />
+          <Consulta selecao={selecao} ultimosDias={ultimosDias} />
           <button type="button" onClick={() => setEditando(true)} className="self-start rounded-xl border border-gray-300 px-4 py-2 text-base">
             Trocar datas
           </button>
